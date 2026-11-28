@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel de Clientes</title>
+<style>
+  :root{
+    --bg:#0f1220; --card:#181c30; --card2:#1f2440; --line:#2b3158;
+    --txt:#eef0fb; --mut:#9aa1c7; --accent:#7c8cff; --ok:#3ddc97; --warn:#ffb84d; --bad:#ff6b81;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);line-height:1.5;padding:24px 16px 60px}
+  .wrap{max-width:1000px;margin:0 auto}
+  header{margin-bottom:24px}
+  header h1{font-size:28px;letter-spacing:-.5px}
+  header p{color:var(--mut);font-size:14px;margin-top:4px}
+  h2{font-size:13px;text-transform:uppercase;letter-spacing:1.5px;color:var(--mut);margin:32px 0 12px}
+  .grid{display:grid;gap:14px}
+  .kpis{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .kpi .label{color:var(--mut);font-size:13px}
+  .kpi .value{font-size:30px;font-weight:700;margin-top:4px}
+  .kpi .sub{font-size:12px;color:var(--mut);margin-top:2px}
+  .green{color:var(--ok)} .amber{color:var(--warn)} .red{color:var(--bad)} .blue{color:var(--accent)}
+  .clients{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .client h3{font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .badge{font-size:11px;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap}
+  .b-ok{background:#3ddc9722;color:var(--ok)}
+  .b-warn{background:#ffb84d22;color:var(--warn)}
+  .b-bad{background:#ff6b8122;color:var(--bad)}
+  .b-info{background:#7c8cff22;color:var(--accent)}
+  .client .role{color:var(--mut);font-size:13px;margin:2px 0 12px}
+  .bar{height:8px;background:var(--card2);border-radius:99px;overflow:hidden;margin:6px 0 4px}
+  .bar span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--ok));border-radius:99px}
+  .money{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
+  .client ul{list-style:none;margin-top:12px}
+  .client li{font-size:13px;padding:5px 0 5px 22px;position:relative;color:#d6daf5}
+  .client li::before{content:"";position:absolute;left:4px;top:11px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .client li.todo::before{background:var(--warn)}
+  .client li.done::before{background:var(--ok)}
+  .client .next{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);font-size:13px;color:var(--mut)}
+  .client .next b{color:var(--txt)}
+  .week{grid-template-columns:repeat(7,1fr);gap:8px}
+  .day{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;font-size:12px}
+  .day b{display:block;font-size:13px;margin-bottom:6px}
+  .day .job{background:#ff6b8118;color:var(--bad);border-radius:6px;padding:3px 0;margin:3px 0}
+  .day .free{background:#3ddc9718;color:var(--ok);border-radius:6px;padding:3px 0;margin:3px 0}
+  .day.star{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok) inset}
+  .legend{font-size:12px;color:var(--mut);margin-top:10px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+  th{color:var(--mut);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:1px}
+  td.num{text-align:right;white-space:nowrap}
+  .scroll{overflow-x:auto}
+  .pk{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .pk .n{font-size:12px;color:var(--accent);font-weight:700}
+  .pk h4{font-size:16px;margin:4px 0 6px}
+  .pk p{font-size:13px;color:var(--mut)}
+  .steps{list-style:none}
+  .steps li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .steps li:last-child{border:none}
+  .steps .n{background:var(--card2);color:var(--accent);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;flex-shrink:0}
+  .alert{background:#ffb84d14;border:1px solid #ffb84d55;border-radius:12px;padding:14px;font-size:13px;color:#ffe2b0;margin-top:14px}
+  @media(max-width:720px){.week{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Painel de Clientes</h1>
+  <p>Atualizado em 28/11/2026 · itens com (?) precisam de confirmação</p>
+</header>
+
+<div class="grid kpis">
+    <div class="card kpi"><div class="label">Sites a entregar</div><div class="value amber">2</div><div class="sub">Carla e Denise, esta semana</div></div>
+  <div class="card kpi"><div class="label">Clientes ativos</div><div class="value blue">4</div><div class="sub">Carla, Denise, Silvio, Raimundo</div></div>
+  <div class="card kpi"><div class="label">Melhor dia da semana</div><div class="value">Quarta</div><div class="sub">folga: dia inteiro livre</div></div>
+</div>
+
+<h2>Clientes</h2>
+<div class="grid clients">
+
+  <div class="card client">
+    <h3>Carla Martins <span class="badge b-ok">Quase entregue</span></h3>
+    <div class="role">Site + ebook low ticket</div>
+    <ul>
+      <li class="done">Site em fase final</li>
+      <li class="todo">Fechar revisão e entregar</li>
+      <li class="todo">Receber a 2ª parcela</li>
+    </ul>
+    <div class="next"><b>Próximo:</b> ebook low ticket (copy, página de venda, funil de lançamento). Cobrar à parte.</div>
+  </div>
+
+  <div class="card client">
+    <h3>Denise · Intelbras <span class="badge b-bad">Travado</span></h3>
+    <div class="role">Site + pacote completo de marketing</div>
+    <ul>
+      <li class="todo">Cobrar dela: fotos, logos, selo Intelbras</li>
+      <li class="todo">Cobrar dela: lista de hotéis/empresas autorizadas</li>
+      <li class="todo">Cobrar dela: nº de obras e ano de fundação</li>
+      <li>Entregar o site esta semana</li>
+    </ul>
+    <div class="next"><b>Próximo:</b> ela não tem identidade visual nem Instagram. Vender identidade, posts, roteiros, funis e captação de imagens.</div>
+  </div>
+
+  <div class="card client">
+    <h3>Silvio Pina <span class="badge b-info">Definir escopo</span></h3>
+    <div class="role">Arquitetura · pacote (?)</div>
+    <ul>
+      <li class="done">Vídeo com som entregue</li>
+      <li class="done">Proposta pronta (<code>proposta-pina-arquitetura</code>)</li>
+      <li class="todo">Confirmar qual pacote ele contratou</li>
+      <li class="todo">Decidir commit/push da proposta</li>
+    </ul>
+    <div class="next"><b>Próximo:</b> fechar escopo e valores.</div>
+  </div>
+
+  <div class="card client">
+    <h3>Raimundo · Conecta <span class="badge b-warn">Confirmar pgto</span></h3>
+    <div class="role">Site + estratégia e posts</div>
+    <ul>
+      <li class="done">Site entregue (primeiro cliente)</li>
+      <li class="done">Roteiros enviados</li>
+      <li class="done">Contrato de prestação de serviço gerado</li>
+      <li class="todo">Confirmar pagamentos (?)</li>
+      <li class="todo">Preencher contrato: valores, PIX, testemunhas</li>
+    </ul>
+    <div class="next"><b>Modelo:</b> você só manda os roteiros. Ele executa sozinho.</div>
+  </div>
+
+</div>
+
+<h2>Sua semana</h2>
+<div class="grid week">
+  <div class="day"><b>Seg</b><div class="free">manhã livre</div><div class="job">CLT 11-20</div><div class="free">noite: atender</div></div>
+  <div class="day"><b>Ter</b><div class="free">manhã livre</div><div class="job">CLT 11-20</div><div class="free">noite: atender</div></div>
+  <div class="day star"><b>Qua ⭐</b><div class="free">DIA INTEIRO</div><div class="free">produção pesada</div></div>
+  <div class="day"><b>Qui</b><div class="free">manhã livre</div><div class="job">CLT 11-20</div><div class="free">noite: atender</div></div>
+  <div class="day"><b>Sex</b><div class="free">manhã livre</div><div class="job">CLT 13-22</div></div>
+  <div class="day"><b>Sáb</b><div class="free">manhã livre</div><div class="job">CLT 13-22</div></div>
+  <div class="day"><b>Dom</b><div class="free">manhã livre</div><div class="job">CLT 13-22</div></div>
+</div>
+<div class="legend">Quarta: sites, identidade e edição · Manhãs de sex a dom: conteúdo e roteiros · Noites de seg, ter e qui: só atendimento</div>
+
+<h2>Escada de pacotes</h2>
+<div class="grid pk">
+  <div class="card"><div class="n">1 · ENTRADA</div><h4>Site</h4><p>Site profissional. Pagamento 50% + 50%.</p></div>
+  <div class="card"><div class="n">2</div><h4>Identidade + Instagram</h4><p>Logo, paleta, tipografia, 12 posts, bio e destaques.</p></div>
+  <div class="card"><div class="n">3</div><h4>Conteúdo + funil</h4><p>Roteiros de vídeo, funil estratégico e calendário.</p></div>
+  <div class="card"><div class="n">4</div><h4>Captação</h4><p>Diária de imagens e fotos.</p></div>
+</div>
+
+<h2>Próximos passos desta semana</h2>
+<div class="card">
+<ol class="steps">
+  <li><span class="n">1</span>Cobrar da Denise o material pendente para fechar o site</li>
+  <li><span class="n">2</span>Entregar o site da Carla e cobrar a 2ª parcela</li>
+  <li><span class="n">3</span>Entregar o site da Denise e cobrar a 2ª parcela</li>
+  <li><span class="n">4</span>Confirmar o pacote do Silvio Pina</li>
+  <li><span class="n">5</span>Confirmar o pagamento do Raimundo</li>
+  <li><span class="n">6</span>Definir preço dos pacotes 2, 3 e 4</li>
+  <li><span class="n">7</span>Preparar a proposta do próximo pacote para a Denise</li>
+</ol>
+</div>
+
+</div>
+</body>
+</html>
